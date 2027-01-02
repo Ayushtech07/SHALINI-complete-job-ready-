@@ -1626,13 +1626,11 @@
   }
 
   const STICKERS = [
-    './dog%201.gif.gif',
-    './dog%202.gif.gif',
+    const STICKERS = [
     './dog%203.gif.gif',
-    './dog%204.gif.gif',
-    './dog%205.gif.gif',
     './dog%206.gif.gif',
     './dog%207.gif.gif'
+  ];
   ];
 
   // Clean up any old moving dogs
