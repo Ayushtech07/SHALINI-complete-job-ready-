@@ -1573,3 +1573,213 @@
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   colors(); resize(); draw(0);
 })();
+// ===== Real Animated GIF Dogs (7 Stickers — Jump, Walk, Sit & Sleep) =====
+(function () {
+  if (!document.getElementById('real-gif-dog-styles')) {
+    const s = document.createElement('style');
+    s.id = 'real-gif-dog-styles';
+    s.textContent = `
+      .course-card { position: relative !important; overflow: visible !important; }
+
+      .pet-dog {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 68px;
+        height: 68px;
+        pointer-events: auto;
+        cursor: pointer;
+        z-index: 9999;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+        will-change: transform;
+      }
+
+      .pet-dog img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .dog-zzz {
+        position: absolute;
+        top: -8px;
+        right: 4px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 0 6px var(--accent-1, #10b981);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .pet-dog.sleeping .dog-zzz {
+        animation: zzzFloat 1.8s ease-in-out infinite;
+      }
+
+      @keyframes zzzFloat {
+        0%   { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+        40%  { opacity: 1; }
+        100% { opacity: 0; transform: translate(12px, -16px) scale(1.2); }
+      }
+    `;
+    document.head.appendChild(s);
+  }
+
+  const STICKERS = [
+    './dog%201.gif.gif',
+    './dog%202.gif.gif',
+    './dog%203.gif.gif',
+    './dog%204.gif.gif',
+    './dog%205.gif.gif',
+    './dog%206.gif.gif',
+    './dog%207.gif.gif'
+  ];
+
+  const GIFS = {
+    walking:  [STICKERS[0], STICKERS[1]],
+    jumping:  [STICKERS[2], STICKERS[0]],
+    sitting:  [STICKERS[3], STICKERS[4]],
+    sleeping: [STICKERS[5], STICKERS[6]]
+  };
+
+  function pickGif(state) {
+    const list = GIFS[state] || STICKERS;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function getLedges() {
+    const selectors = [
+      '.course-card',
+      '.profile-card',
+      '.stats-card',
+      '.hero-note',
+      '.contact-bar a',
+      '.contact-links a',
+      'a[href*="wa.me"]',
+      'a[href*="whatsapp"]',
+      '.hero-right',
+      '.hero-card'
+    ];
+    const els = [...document.querySelectorAll(selectors.join(','))];
+    const ledges = [];
+
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 55 && r.height > 20 && r.top > 55 && r.top < window.innerHeight - 20) {
+        ledges.push({ left: r.left + 8, right: Math.max(r.left + 12, r.right - 64), top: r.top - 58 });
+      }
+    });
+
+    ledges.push({ left: 10, right: window.innerWidth - 72, top: window.innerHeight - 66 });
+    return ledges;
+  }
+
+  document.querySelectorAll('.cute-dog-wrap, .pet-dog, .card-dog, .screen-dog').forEach(e => e.remove());
+
+  [0, 1].forEach((idx) => {
+    const el = document.createElement('div');
+    el.className = 'pet-dog walking';
+    el.title = 'Click me to jump!';
+    el.innerHTML = `<div class="dog-zzz">Zzz</div><img src="${pickGif('walking')}" alt="dog">`;
+    document.body.appendChild(el);
+
+    const img = el.querySelector('img');
+    let x = 40 + idx * 180;
+    let y = window.innerHeight - 66;
+    let facing = 1;
+    let busy = false;
+
+    function draw() {
+      el.style.transform = `translate(${x}px, ${y}px) scaleX(${facing})`;
+    }
+
+    function setState(st) {
+      el.className = `pet-dog ${st}`;
+      const targetSrc = pickGif(st);
+      if (img.getAttribute('src') !== targetSrc) {
+        img.setAttribute('src', targetSrc);
+      }
+    }
+
+    function walkTo(targetX, targetY, speed, done) {
+      setState('walking');
+      const startX = x;
+      const dist = Math.abs(targetX - startX);
+      const dur = Math.max(400, (dist / speed) * 1000);
+      const t0 = performance.now();
+      facing = targetX >= startX ? 1 : -1;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        x = startX + (targetX - startX) * p;
+        y = targetY;
+        draw();
+        if (p < 1) requestAnimationFrame(frame);
+        else done && done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function jumpTo(targetX, targetY, done) {
+      setState('jumping');
+      const sx = x, sy = y;
+      const arcHeight = Math.max(60, Math.abs(targetY - sy) * 0.6 + 45);
+      const dur = 700;
+      const t0 = performance.now();
+      facing = targetX >= sx ? 1 : -1;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        x = sx + (targetX - sx) * p;
+        y = sy + (targetY - sy) * p + (-4 * arcHeight * p * (1 - p));
+        draw();
+        if (p < 1) requestAnimationFrame(frame);
+        else done && done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function think() {
+      if (busy) return;
+      busy = true;
+      const ledges = getLedges();
+      const target = ledges[Math.floor(Math.random() * ledges.length)];
+      const destX = target.left + Math.random() * Math.max(5, target.right - target.left);
+      const destY = target.top;
+
+      if (Math.random() < 0.6) {
+        jumpTo(destX, destY, () => {
+          const rest = Math.random();
+          if (rest < 0.35) {
+            setState('sleeping');
+            setTimeout(() => { busy = false; think(); }, 4000 + Math.random() * 2500);
+          } else if (rest < 0.7) {
+            setState('sitting');
+            setTimeout(() => { busy = false; think(); }, 2500 + Math.random() * 2000);
+          } else {
+            const edgeX = Math.random() > 0.5 ? target.left : target.right;
+            walkTo(edgeX, destY, 70 + Math.random() * 35, () => {
+              busy = false;
+              think();
+            });
+          }
+        });
+      } else {
+        setState(Math.random() > 0.5 ? 'sitting' : 'sleeping');
+        setTimeout(() => { busy = false; think(); }, 2500 + Math.random() * 2000);
+      }
+    }
+
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      busy = false;
+      think();
+    });
+
+    draw();
+    setTimeout(think, 600 + idx * 1000);
+  });
+})();
