@@ -1573,29 +1573,140 @@
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   colors(); resize(); draw(0);
 })();
-// ===== Add Walking Dogs on Course Cards & Screen =====
-function spawnDogs() {
-  // 1. Screen-roaming dogs (add once)
-  if (!document.querySelector('.screen-dog')) {
-    ['d1', 'd2', 'd3'].forEach((cls, i) => {
-      const dog = document.createElement('div');
-      dog.className = `screen-dog ${cls}`;
-      dog.textContent = ['🐕', '🐶', '🐩'][i];
-      document.body.appendChild(dog);
+// ===== Animated Cartoon Dogs (Moving Legs + Wagging Tail, Free-Roaming) =====
+(function () {
+  if (!document.getElementById('cute-dog-styles')) {
+    const s = document.createElement('style');
+    s.id = 'cute-dog-styles';
+    s.textContent = `
+      .course-card { position: relative !important; overflow: visible !important; }
+
+      .cute-dog-wrap {
+        position: fixed;
+        width: 56px;
+        height: 44px;
+        pointer-events: none;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        transition: transform 3.8s linear;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+      }
+
+      .cute-dog-wrap.on-card {
+        position: absolute !important;
+        top: -36px !important;
+        left: 8px;
+        width: 48px;
+        height: 38px;
+        z-index: 20;
+        transition: none;
+        animation: cardDogPatrol 8s linear infinite !important;
+      }
+
+      .course-card:nth-child(2n) .cute-dog-wrap.on-card { animation-duration: 10s !important; animation-delay: -3s !important; }
+      .course-card:nth-child(3n) .cute-dog-wrap.on-card { animation-duration: 7s !important; animation-delay: -5s !important; }
+
+      @keyframes cardDogPatrol {
+        0%   { left: 8px; }
+        49%  { left: calc(100% - 56px); }
+        50%  { left: calc(100% - 56px); }
+        99%  { left: 8px; }
+        100% { left: 8px; }
+      }
+
+      .cute-dog-wrap.on-card svg {
+        animation: cardDogFlip 8s steps(1) infinite;
+      }
+      .course-card:nth-child(2n) .cute-dog-wrap.on-card svg { animation-duration: 10s; animation-delay: -3s; }
+      .course-card:nth-child(3n) .cute-dog-wrap.on-card svg { animation-duration: 7s; animation-delay: -5s; }
+
+      @keyframes cardDogFlip {
+        0%, 49%   { transform: scaleX(1); }
+        50%, 100% { transform: scaleX(-1); }
+      }
+
+      .dog-body { animation: dogBob 0.35s ease-in-out infinite alternate; transform-origin: center; }
+      .dog-tail { animation: dogWag 0.28s ease-in-out infinite alternate; transform-origin: 12px 26px; }
+      .leg-f1   { animation: legSwingA 0.35s ease-in-out infinite alternate; transform-origin: 38px 34px; }
+      .leg-b1   { animation: legSwingB 0.35s ease-in-out infinite alternate; transform-origin: 20px 34px; }
+      .leg-f2   { animation: legSwingB 0.35s ease-in-out infinite alternate; transform-origin: 42px 34px; }
+      .leg-b2   { animation: legSwingA 0.35s ease-in-out infinite alternate; transform-origin: 16px 34px; }
+
+      @keyframes dogBob    { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+      @keyframes dogWag    { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
+      @keyframes legSwingA { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+      @keyframes legSwingB { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+    `;
+    document.head.appendChild(s);
+  }
+
+  function makeDogSVG(fur, ear, nose = '#2d1e17') {
+    return `
+      <svg viewBox="0 0 64 50" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <g class="dog-body">
+          <rect class="leg-b2" x="15" y="33" width="5" height="12" rx="2.5" fill="${ear}"/>
+          <rect class="leg-f2" x="40" y="33" width="5" height="12" rx="2.5" fill="${ear}"/>
+          <path class="dog-tail" d="M13 26 Q4 18 7 12" stroke="${fur}" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <rect x="13" y="21" width="32" height="16" rx="8" fill="${fur}"/>
+          <rect class="leg-b1" x="19" y="33" width="5" height="12" rx="2.5" fill="${fur}"/>
+          <rect class="leg-f1" x="36" y="33" width="5" height="12" rx="2.5" fill="${fur}"/>
+          <rect x="38" y="20" width="6" height="4" rx="2" fill="#ec4899"/>
+          <circle cx="46" cy="18" r="10" fill="${fur}"/>
+          <ellipse cx="40" cy="17" rx="4" ry="7" fill="${ear}" transform="rotate(15 40 17)"/>
+          <circle cx="49" cy="15" r="1.8" fill="#111"/>
+          <circle cx="49.6" cy="14.4" r="0.6" fill="#fff"/>
+          <circle cx="55.5" cy="18.5" r="2.2" fill="${nose}"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  const palette = [
+    ['#f4a261', '#c46f32'],
+    ['#f8edeb', '#d5bdaf'],
+    ['#a98467', '#6c584c'],
+    ['#e9c46a', '#b58932']
+  ];
+
+  if (!document.querySelector('.cute-dog-wrap.roamer')) {
+    for (let i = 0; i < 3; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cute-dog-wrap roamer';
+      const [fur, ear] = palette[i % palette.length];
+      wrap.innerHTML = makeDogSVG(fur, ear);
+      document.body.appendChild(wrap);
+
+      let curX = Math.random() * (window.innerWidth - 70);
+      let curY = Math.random() * (window.innerHeight - 70);
+      wrap.style.transform = `translate(${curX}px, ${curY}px)`;
+
+      function wander() {
+        const nextX = Math.random() * (window.innerWidth - 70);
+        const nextY = Math.random() * (window.innerHeight - 70);
+        const facing = nextX >= curX ? 1 : -1;
+        wrap.querySelector('svg').style.transform = `scaleX(${facing})`;
+        wrap.style.transform = `translate(${nextX}px, ${nextY}px)`;
+        curX = nextX;
+        curY = nextY;
+        setTimeout(wander, 3900 + Math.random() * 1800);
+      }
+      setTimeout(wander, 300 + i * 800);
+    }
+  }
+
+  function attachCardDogs() {
+    document.querySelectorAll('.course-card').forEach((card, i) => {
+      if (!card.querySelector('.cute-dog-wrap.on-card')) {
+        const d = document.createElement('div');
+        d.className = 'cute-dog-wrap on-card';
+        const [fur, ear] = palette[i % palette.length];
+        d.innerHTML = makeDogSVG(fur, ear);
+        card.appendChild(d);
+      }
     });
   }
 
-  // 2. Walking dog on top of each course card
-  document.querySelectorAll('.course-card').forEach((card, i) => {
-    if (!card.querySelector('.card-dog')) {
-      const d = document.createElement('div');
-      d.className = 'card-dog';
-      d.textContent = ['🐕', '🐕‍🦺', '🐩', '🐶'][i % 4];
-      card.appendChild(d);
-    }
-  });
-}
-
-// Run immediately and whenever the page updates
-spawnDogs();
-new MutationObserver(spawnDogs).observe(document.body, { childList: true, subtree: true });
+  attachCardDogs();
+  new MutationObserver(attachCardDogs).observe(document.body, { childList: true, subtree: true });
+})();
