@@ -125,7 +125,7 @@
       card.className = 'course-card';
       card.innerHTML = `<div>
           <div class="card-top"><span class="access-badge">${esc(c.badge || 'LIFETIME ACCESS')}</span>
-            <div style="display:flex;gap:4px;"><button type="button" class="btn-danger-ghost owner-only" data-edit-course title="Edit Course">✎</button><button type="button" class="btn-danger-ghost owner-only" data-del title="Delete Course">🗑</button></div></div>
+            <div style="display:flex;gap:4px;"><button type="button" class="btn-danger-ghost owner-only" data-left title="Move Left">←</button><button type="button" class="btn-danger-ghost owner-only" data-right title="Move Right">→</button><button type="button" class="btn-danger-ghost owner-only" data-edit-course title="Edit Course">✎</button><button type="button" class="btn-danger-ghost owner-only" data-del title="Delete Course">🗑</button></div></div>
           <div class="card-cat">${esc(c.category || 'COURSE')}</div>
           <h3 class="card-title">${esc(c.title)}</h3>
           <p class="card-subtitle">${esc(c.subtitle || 'Job Ready Batch')}</p>
@@ -136,7 +136,21 @@
           <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div>
           <button type="button" class="btn-primary" data-open>Open Course &rarr;</button>
         </div>`;
-     tilt(card);
+      tilt(card);
+      card.querySelector('[data-left]').onclick = () => {
+        const i = state.courses.indexOf(c);
+        if (i > 0) {
+          [state.courses[i - 1], state.courses[i]] = [state.courses[i], state.courses[i - 1]];
+          save(); dashboard();
+        }
+      };
+      card.querySelector('[data-right]').onclick = () => {
+        const i = state.courses.indexOf(c);
+        if (i < state.courses.length - 1) {
+          [state.courses[i + 1], state.courses[i]] = [state.courses[i], state.courses[i + 1]];
+          save(); dashboard();
+        }
+      };
       card.querySelector('[data-edit-course]').onclick = () => {
         const title = prompt('Course Title:', c.title);
         if (title !== null && title.trim()) c.title = title.trim();
