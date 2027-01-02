@@ -222,3 +222,102 @@ body.learner-mode .owner-only { display:none !important; }
 
 .modules-list { padding-right: 10px; }
 #roleToggleBtn { display: none !important; }
+/* ===== Upgraded Visible Background, Animations & Hover Effects ===== */
+
+/* 1. Stronger, brighter moving 3D perspective grid */
+.perspective-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--grid-line) 1.5px, transparent 1.5px);
+  background-size: 56px 56px;
+  opacity: 0.95;
+  animation: gridDrift 14s linear infinite;
+}
+
+/* Make the grid lines brighter in each theme */
+:root, html[data-theme="dark"] {
+  --grid-line: rgba(16, 185, 129, 0.22);
+  --orb-opacity: 0.48;
+  --accent-glow: rgba(16, 185, 129, 0.55);
+}
+html[data-theme="pink-pista"] {
+  --grid-line: rgba(236, 72, 153, 0.22);
+  --orb-opacity: 0.62;
+  --accent-glow: rgba(236, 72, 153, 0.45);
+}
+html[data-theme="light"] {
+  --grid-line: rgba(79, 70, 229, 0.16);
+  --orb-opacity: 0.45;
+  --accent-glow: rgba(79, 70, 229, 0.38);
+}
+
+/* 2. Floating & pulsing neon orbs */
+.orb {
+  filter: blur(80px);
+  animation: orbFloat 10s ease-in-out infinite alternate;
+}
+.orb-2 { animation-duration: 13s; animation-direction: alternate-reverse; }
+.orb-3 { animation-duration: 16s; animation-delay: -4s; }
+
+@keyframes orbFloat {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(45px, -35px) scale(1.18); }
+  100% { transform: translate(-30px, 40px) scale(0.95); }
+}
+
+/* 3. Stronger glowing border & lift on course cards (hover + mobile tap) */
+.course-card {
+  transition: transform 0.22s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.course-card:hover,
+.course-card:active {
+  transform: translateY(-6px) scale(1.03);
+  border-color: var(--accent-1);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.65),
+    0 0 38px var(--accent-glow),
+    inset 0 0 18px var(--accent-soft) !important;
+}
+.course-card:hover::after,
+.course-card:active::after {
+  opacity: 1;
+  animation: spin 1.8s linear infinite;
+}
+
+/* 4. Glowing shine sweep on primary buttons */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+.btn-primary:hover::after,
+.btn-primary:active::after {
+  left: 140%;
+}
+.btn-primary:hover,
+.btn-primary:active {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 28px var(--accent-glow), 0 6px 20px rgba(0, 0, 0, 0.35);
+  filter: brightness(1.12);
+}
+
+/* 5. Pulsing badge dot & smooth title shimmer */
+.pulse-dot {
+  box-shadow: 0 0 10px var(--accent-1);
+  animation: dotPulse 1.6s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.45); opacity: 0.65; }
+}
