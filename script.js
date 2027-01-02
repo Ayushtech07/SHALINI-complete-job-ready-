@@ -1,7 +1,7 @@
 (function () {
   const KEY = 'shalini_courses_data_v2', THEME_KEY = 'shalini_theme_v2';
   const SPRINT_URL = 'https://shalinipatilplacementspirit.vercel.app/';
-  const DEFAULT_DATA = { ownerMode: true, courses: [{
+  const DEFAULT_DATA = { ownerMode: false, courses: [{
     id: 'course-python-1', title: 'Python Basics', subtitle: 'Foundation to Pro • Part 1', category: 'PYTHON', badge: 'LIFETIME ACCESS',
     description: 'Complete Python for AI & ML (Beginner to Pro) with embedded HD lectures, notes, and practice links.',
     modules: [{ id: 'mod-py-1', title: 'Module 1: Getting Started', collapsed: false, lectures: [{
@@ -74,8 +74,8 @@
   }
 
   function syncRole() {
-    document.body.classList.toggle('learner-mode', !state.ownerMode);
-    $('roleLabel').textContent = state.ownerMode ? 'Owner' : 'Learner';
+    document.body.classList.add('learner-mode');
+    $('roleLabel').textContent = 'Learner';
   }
 
   window.closeModal = (id) => $(id).classList.add('hidden');
