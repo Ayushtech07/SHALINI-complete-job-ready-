@@ -321,3 +321,96 @@ body.learner-mode .owner-only { display:none !important; }
 /* Playful Puppy animations */
 @keyframes puppyBounce {
   0%, 100% { transform: translateY(0) rotate(0deg); }
+/* ===== Roaming / Walking Dogs (On Cards + Across Screen) ===== */
+
+/* 1. Dog walking back & forth on top of each Course Card */
+.card-dog {
+  position: absolute;
+  top: -28px;
+  left: 12px;
+  font-size: 26px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 15;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+  animation: walkOnCard 7s linear infinite;
+}
+
+/* Stagger each card's dog so they don't all move at the exact same time */
+.course-card:nth-child(2n) .card-dog { animation-duration: 9s; animation-delay: -2s; }
+.course-card:nth-child(3n) .card-dog { animation-duration: 6.5s; animation-delay: -4s; }
+
+@keyframes walkOnCard {
+  0%   { left: 10px; transform: scaleX(-1) translateY(0px); }
+  12%  { transform: scaleX(-1) translateY(-4px); }
+  25%  { transform: scaleX(-1) translateY(0px); }
+  37%  { transform: scaleX(-1) translateY(-4px); }
+  49%  { left: calc(100% - 42px); transform: scaleX(-1) translateY(0px); }
+  50%  { left: calc(100% - 42px); transform: scaleX(1) translateY(0px); }
+  62%  { transform: scaleX(1) translateY(-4px); }
+  75%  { transform: scaleX(1) translateY(0px); }
+  87%  { transform: scaleX(1) translateY(-4px); }
+  100% { left: 10px; transform: scaleX(1) translateY(0px); }
+}
+
+/* 2. Free-roaming dogs walking across the bottom / screen */
+.screen-dog {
+  position: fixed;
+  bottom: 10px;
+  font-size: 32px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 90;
+  filter: drop-shadow(0 4px 10px var(--accent-glow));
+}
+
+/* Dog 1: walks left -> right -> left along the bottom */
+.screen-dog.d1 {
+  animation: roamScreen1 16s linear infinite;
+}
+
+/* Dog 2: playful dog chasing behind */
+.screen-dog.d2 {
+  bottom: 14px;
+  font-size: 28px;
+  animation: roamScreen2 13s linear infinite;
+  animation-delay: -5s;
+}
+
+/* Dog 3: walks across the middle-upper area occasionally */
+.screen-dog.d3 {
+  bottom: auto;
+  top: 120px;
+  font-size: 24px;
+  opacity: 0.9;
+  animation: roamScreen1 22s linear infinite;
+  animation-delay: -10s;
+}
+
+@keyframes roamScreen1 {
+  0%   { left: -50px; transform: scaleX(-1) translateY(0); }
+  10%  { transform: scaleX(-1) translateY(-5px); }
+  20%  { transform: scaleX(-1) translateY(0); }
+  30%  { transform: scaleX(-1) translateY(-5px); }
+  40%  { transform: scaleX(-1) translateY(0); }
+  48%  { left: calc(100vw + 20px); transform: scaleX(-1) translateY(0); }
+  50%  { left: calc(100vw + 20px); transform: scaleX(1) translateY(0); }
+  60%  { transform: scaleX(1) translateY(-5px); }
+  70%  { transform: scaleX(1) translateY(0); }
+  80%  { transform: scaleX(1) translateY(-5px); }
+  90%  { transform: scaleX(1) translateY(0); }
+  100% { left: -50px; transform: scaleX(1) translateY(0); }
+}
+
+@keyframes roamScreen2 {
+  0%   { left: calc(100vw + 20px); transform: scaleX(1) translateY(0); }
+  12%  { transform: scaleX(1) translateY(-6px); }
+  25%  { transform: scaleX(1) translateY(0); }
+  37%  { transform: scaleX(1) translateY(-6px); }
+  49%  { left: -50px; transform: scaleX(1) translateY(0); }
+  50%  { left: -50px; transform: scaleX(-1) translateY(0); }
+  62%  { transform: scaleX(-1) translateY(-6px); }
+  75%  { transform: scaleX(-1) translateY(0); }
+  87%  { transform: scaleX(-1) translateY(-6px); }
+  100% { left: calc(100vw + 20px); transform: scaleX(-1) translateY(0); }
+}
