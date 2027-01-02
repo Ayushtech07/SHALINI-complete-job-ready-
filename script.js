@@ -1573,3 +1573,29 @@
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   colors(); resize(); draw(0);
 })();
+// ===== Add Walking Dogs on Course Cards & Screen =====
+function spawnDogs() {
+  // 1. Screen-roaming dogs (add once)
+  if (!document.querySelector('.screen-dog')) {
+    ['d1', 'd2', 'd3'].forEach((cls, i) => {
+      const dog = document.createElement('div');
+      dog.className = `screen-dog ${cls}`;
+      dog.textContent = ['🐕', '🐶', '🐩'][i];
+      document.body.appendChild(dog);
+    });
+  }
+
+  // 2. Walking dog on top of each course card
+  document.querySelectorAll('.course-card').forEach((card, i) => {
+    if (!card.querySelector('.card-dog')) {
+      const d = document.createElement('div');
+      d.className = 'card-dog';
+      d.textContent = ['🐕', '🐕‍🦺', '🐩', '🐶'][i % 4];
+      card.appendChild(d);
+    }
+  });
+}
+
+// Run immediately and whenever the page updates
+spawnDogs();
+new MutationObserver(spawnDogs).observe(document.body, { childList: true, subtree: true });
