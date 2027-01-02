@@ -206,9 +206,14 @@
       wrap.className = 'module-box';
       wrap.innerHTML = `<div class="module-head">
         <div><div class="module-title">${esc(mod.title)}</div><div class="module-meta">${mod.lectures.filter((l) => l.completed).length}/${mod.lectures.length} completed</div></div>
-        <div style="display:flex;align-items:center;gap:6px;"><button type="button" class="btn-danger-ghost owner-only" data-del>&times;</button><span>${mod.collapsed ? '▸' : '▾'}</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><button type="button" class="btn-danger-ghost owner-only" data-edit-mod>✎</button><button type="button" class="btn-danger-ghost owner-only" data-del>&times;</button><span>${mod.collapsed ? '▸' : '▾'}</span></div>
       </div>`;
       wrap.firstElementChild.onclick = (e) => {
+        if (e.target.closest('[data-edit-mod]')) {
+          const next = prompt('Rename module:', mod.title);
+          if (next && next.trim()) { mod.title = next.trim(); save(); player(); }
+          return;
+        }
         if (e.target.closest('[data-del]')) {
           c.modules = c.modules.filter((m) => m.id !== mod.id);
           save(); openCourse(c.id); toast('Module deleted');
