@@ -1573,140 +1573,247 @@
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   colors(); resize(); draw(0);
 })();
-// ===== Animated Cartoon Dogs (Moving Legs + Wagging Tail, Free-Roaming) =====
+// ===== Real Interactive Desktop-Pet Dogs (Jump, Walk, Sit & Sleep on Real Elements) =====
 (function () {
-  if (!document.getElementById('cute-dog-styles')) {
+  if (!document.getElementById('real-dog-styles')) {
     const s = document.createElement('style');
-    s.id = 'cute-dog-styles';
+    s.id = 'real-dog-styles';
     s.textContent = `
       .course-card { position: relative !important; overflow: visible !important; }
 
-      .cute-dog-wrap {
+      .pet-dog {
         position: fixed;
-        width: 56px;
-        height: 44px;
-        pointer-events: none;
-        z-index: 9999;
         left: 0;
         top: 0;
-        transition: transform 3.8s linear;
-        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+        width: 54px;
+        height: 44px;
+        pointer-events: auto;
+        cursor: pointer;
+        z-index: 9999;
+        filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
+        will-change: transform;
       }
 
-      .cute-dog-wrap.on-card {
-        position: absolute !important;
-        top: -36px !important;
-        left: 8px;
-        width: 48px;
-        height: 38px;
-        z-index: 20;
-        transition: none;
-        animation: cardDogPatrol 8s linear infinite !important;
+      .pet-dog svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
       }
 
-      .course-card:nth-child(2n) .cute-dog-wrap.on-card { animation-duration: 10s !important; animation-delay: -3s !important; }
-      .course-card:nth-child(3n) .cute-dog-wrap.on-card { animation-duration: 7s !important; animation-delay: -5s !important; }
-
-      @keyframes cardDogPatrol {
-        0%   { left: 8px; }
-        49%  { left: calc(100% - 56px); }
-        50%  { left: calc(100% - 56px); }
-        99%  { left: 8px; }
-        100% { left: 8px; }
+      /* Floating Zzz while sleeping */
+      .dog-zzz {
+        position: absolute;
+        top: -12px;
+        right: 2px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 0 6px var(--accent-1, #10b981);
+        opacity: 0;
+        pointer-events: none;
       }
 
-      .cute-dog-wrap.on-card svg {
-        animation: cardDogFlip 8s steps(1) infinite;
+      /* States */
+      .pet-dog.walking .dog-body  { animation: petBob 0.3s ease-in-out infinite alternate; }
+      .pet-dog.walking .dog-tail  { animation: petWag 0.25s ease-in-out infinite alternate; transform-origin: 12px 26px; }
+      .pet-dog.walking .leg-f1    { animation: legA 0.3s ease-in-out infinite alternate; transform-origin: 37px 34px; }
+      .pet-dog.walking .leg-b1    { animation: legB 0.3s ease-in-out infinite alternate; transform-origin: 20px 34px; }
+      .pet-dog.walking .leg-f2    { animation: legB 0.3s ease-in-out infinite alternate; transform-origin: 41px 34px; }
+      .pet-dog.walking .leg-b2    { animation: legA 0.3s ease-in-out infinite alternate; transform-origin: 16px 34px; }
+
+      .pet-dog.jumping .dog-body  { transform: rotate(-18deg); }
+      .pet-dog.jumping .dog-tail  { transform: rotate(-30deg); }
+
+      .pet-dog.sitting .dog-body  { transform: translateY(3px); }
+      .pet-dog.sitting .leg-b1,
+      .pet-dog.sitting .leg-b2    { transform: rotate(55deg) translateY(-2px); transform-origin: 18px 34px; }
+      .pet-dog.sitting .dog-tail  { animation: petWag 0.35s ease-in-out infinite alternate; transform-origin: 12px 26px; }
+
+      .pet-dog.sleeping .dog-body { transform: translateY(9px) scaleY(0.82); }
+      .pet-dog.sleeping .dog-eye  { transform: scaleY(0.15); transform-origin: 49px 15px; }
+      .pet-dog.sleeping .dog-zzz  { animation: zzzFloat 1.8s ease-in-out infinite; }
+      .pet-dog.sleeping .dog-tail { transform: rotate(25deg); }
+
+      @keyframes petBob  { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+      @keyframes petWag  { from { transform: rotate(-20deg); } to { transform: rotate(24deg); } }
+      @keyframes legA    { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+      @keyframes legB    { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+      @keyframes zzzFloat {
+        0%   { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+        40%  { opacity: 1; }
+        100% { opacity: 0; transform: translate(12px, -16px) scale(1.2); }
       }
-      .course-card:nth-child(2n) .cute-dog-wrap.on-card svg { animation-duration: 10s; animation-delay: -3s; }
-      .course-card:nth-child(3n) .cute-dog-wrap.on-card svg { animation-duration: 7s; animation-delay: -5s; }
-
-      @keyframes cardDogFlip {
-        0%, 49%   { transform: scaleX(1); }
-        50%, 100% { transform: scaleX(-1); }
-      }
-
-      .dog-body { animation: dogBob 0.35s ease-in-out infinite alternate; transform-origin: center; }
-      .dog-tail { animation: dogWag 0.28s ease-in-out infinite alternate; transform-origin: 12px 26px; }
-      .leg-f1   { animation: legSwingA 0.35s ease-in-out infinite alternate; transform-origin: 38px 34px; }
-      .leg-b1   { animation: legSwingB 0.35s ease-in-out infinite alternate; transform-origin: 20px 34px; }
-      .leg-f2   { animation: legSwingB 0.35s ease-in-out infinite alternate; transform-origin: 42px 34px; }
-      .leg-b2   { animation: legSwingA 0.35s ease-in-out infinite alternate; transform-origin: 16px 34px; }
-
-      @keyframes dogBob    { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
-      @keyframes dogWag    { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
-      @keyframes legSwingA { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
-      @keyframes legSwingB { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
     `;
     document.head.appendChild(s);
   }
 
-  function makeDogSVG(fur, ear, nose = '#2d1e17') {
+  function makeDogHTML(fur, ear) {
     return `
-      <svg viewBox="0 0 64 50" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <div class="dog-zzz">Zzz</div>
+      <svg viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg">
         <g class="dog-body">
-          <rect class="leg-b2" x="15" y="33" width="5" height="12" rx="2.5" fill="${ear}"/>
-          <rect class="leg-f2" x="40" y="33" width="5" height="12" rx="2.5" fill="${ear}"/>
+          <rect class="leg-b2" x="15" y="33" width="5" height="11" rx="2.5" fill="${ear}"/>
+          <rect class="leg-f2" x="40" y="33" width="5" height="11" rx="2.5" fill="${ear}"/>
           <path class="dog-tail" d="M13 26 Q4 18 7 12" stroke="${fur}" stroke-width="5" stroke-linecap="round" fill="none"/>
           <rect x="13" y="21" width="32" height="16" rx="8" fill="${fur}"/>
-          <rect class="leg-b1" x="19" y="33" width="5" height="12" rx="2.5" fill="${fur}"/>
-          <rect class="leg-f1" x="36" y="33" width="5" height="12" rx="2.5" fill="${fur}"/>
+          <rect class="leg-b1" x="19" y="33" width="5" height="11" rx="2.5" fill="${fur}"/>
+          <rect class="leg-f1" x="36" y="33" width="5" height="11" rx="2.5" fill="${fur}"/>
           <rect x="38" y="20" width="6" height="4" rx="2" fill="#ec4899"/>
           <circle cx="46" cy="18" r="10" fill="${fur}"/>
           <ellipse cx="40" cy="17" rx="4" ry="7" fill="${ear}" transform="rotate(15 40 17)"/>
-          <circle cx="49" cy="15" r="1.8" fill="#111"/>
-          <circle cx="49.6" cy="14.4" r="0.6" fill="#fff"/>
-          <circle cx="55.5" cy="18.5" r="2.2" fill="${nose}"/>
+          <g class="dog-eye">
+            <circle cx="49" cy="15" r="1.8" fill="#111"/>
+            <circle cx="49.6" cy="14.4" r="0.6" fill="#fff"/>
+          </g>
+          <circle cx="55.5" cy="18.5" r="2.2" fill="#2d1e17"/>
         </g>
       </svg>
     `;
   }
 
-  const palette = [
-    ['#f4a261', '#c46f32'],
-    ['#f8edeb', '#d5bdaf'],
-    ['#a98467', '#6c584c'],
-    ['#e9c46a', '#b58932']
-  ];
+  // Find real visible ledges on screen (profile, course cards, WhatsApp/buttons, message box)
+  function getLedges() {
+    const selectors = [
+      '.course-card',
+      '.profile-card',
+      '.stats-card',
+      '.hero-note',
+      '.contact-bar a',
+      '.contact-links a',
+      'a[href*="wa.me"]',
+      'a[href*="whatsapp"]',
+      '.hero-right',
+      '.hero-card'
+    ];
+    const els = [...document.querySelectorAll(selectors.join(','))];
+    const ledges = [];
 
-  if (!document.querySelector('.cute-dog-wrap.roamer')) {
-    for (let i = 0; i < 3; i++) {
-      const wrap = document.createElement('div');
-      wrap.className = 'cute-dog-wrap roamer';
-      const [fur, ear] = palette[i % palette.length];
-      wrap.innerHTML = makeDogSVG(fur, ear);
-      document.body.appendChild(wrap);
-
-      let curX = Math.random() * (window.innerWidth - 70);
-      let curY = Math.random() * (window.innerHeight - 70);
-      wrap.style.transform = `translate(${curX}px, ${curY}px)`;
-
-      function wander() {
-        const nextX = Math.random() * (window.innerWidth - 70);
-        const nextY = Math.random() * (window.innerHeight - 70);
-        const facing = nextX >= curX ? 1 : -1;
-        wrap.querySelector('svg').style.transform = `scaleX(${facing})`;
-        wrap.style.transform = `translate(${nextX}px, ${nextY}px)`;
-        curX = nextX;
-        curY = nextY;
-        setTimeout(wander, 3900 + Math.random() * 1800);
-      }
-      setTimeout(wander, 300 + i * 800);
-    }
-  }
-
-  function attachCardDogs() {
-    document.querySelectorAll('.course-card').forEach((card, i) => {
-      if (!card.querySelector('.cute-dog-wrap.on-card')) {
-        const d = document.createElement('div');
-        d.className = 'cute-dog-wrap on-card';
-        const [fur, ear] = palette[i % palette.length];
-        d.innerHTML = makeDogSVG(fur, ear);
-        card.appendChild(d);
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 55 && r.height > 20 && r.top > 45 && r.top < window.innerHeight - 20) {
+        ledges.push({ left: r.left + 8, right: Math.max(r.left + 12, r.right - 52), top: r.top - 39 });
       }
     });
+
+    // Always include bottom of screen as a ground ledge
+    ledges.push({ left: 10, right: window.innerWidth - 60, top: window.innerHeight - 44 });
+    return ledges;
   }
 
-  attachCardDogs();
-  new MutationObserver(attachCardDogs).observe(document.body, { childList: true, subtree: true });
+  const palette = [
+    ['#f4a261', '#c46f32'], // golden puppy
+    ['#f8edeb', '#d5bdaf'], // cream/white puppy
+    ['#a98467', '#6c584c']  // brown puppy
+  ];
+
+  // Clean up any old dogs from previous script
+  document.querySelectorAll('.cute-dog-wrap, .pet-dog, .card-dog, .screen-dog').forEach(e => e.remove());
+
+  palette.forEach(([fur, ear], idx) => {
+    const el = document.createElement('div');
+    el.className = 'pet-dog walking';
+    el.title = 'Click me to jump!';
+    el.innerHTML = makeDogHTML(fur, ear);
+    document.body.appendChild(el);
+
+    let x = 40 + idx * 140;
+    let y = window.innerHeight - 44;
+    let facing = 1;
+    let busy = false;
+
+    function draw() {
+      el.style.transform = `translate(${x}px, ${y}px) scaleX(${facing})`;
+    }
+    function setState(st) {
+      el.className = `pet-dog ${st}`;
+    }
+
+    // Walk along a ledge smoothly
+    function walkTo(targetX, targetY, speed, done) {
+      setState('walking');
+      const startX = x;
+      const dist = Math.abs(targetX - startX);
+      const dur = Math.max(400, (dist / speed) * 1000);
+      const t0 = performance.now();
+      facing = targetX >= startX ? 1 : -1;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        x = startX + (targetX - startX) * p;
+        y = targetY;
+        draw();
+        if (p < 1) requestAnimationFrame(frame);
+        else done && done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Real parabolic gravity jump to another card/button
+    function jumpTo(targetX, targetY, done) {
+      setState('jumping');
+      const sx = x, sy = y;
+      const arcHeight = Math.max(60, Math.abs(targetY - sy) * 0.65 + 45);
+      const dur = 680;
+      const t0 = performance.now();
+      facing = targetX >= sx ? 1 : -1;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        x = sx + (targetX - sx) * p;
+        const linearY = sy + (targetY - sy) * p;
+        const parabola = -4 * arcHeight * p * (1 - p);
+        y = linearY + parabola;
+        draw();
+        if (p < 1) requestAnimationFrame(frame);
+        else done && done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Dog AI loop: walk -> sit -> sleep -> jump to a new card/profile/WhatsApp button
+    function think() {
+      if (busy) return;
+      busy = true;
+      const ledges = getLedges();
+      const target = ledges[Math.floor(Math.random() * ledges.length)];
+      const destX = target.left + Math.random() * Math.max(5, target.right - target.left);
+      const destY = target.top;
+
+      const actionRoll = Math.random();
+      if (actionRoll < 0.55) {
+        // Jump onto a real card / profile / WhatsApp button
+        jumpTo(destX, destY, () => {
+          const rest = Math.random();
+          if (rest < 0.35) {
+            setState('sleeping');
+            setTimeout(() => { busy = false; think(); }, 3500 + Math.random() * 2500);
+          } else if (rest < 0.7) {
+            setState('sitting');
+            setTimeout(() => { busy = false; think(); }, 2200 + Math.random() * 1800);
+          } else {
+            // Walk across the same card top
+            const edgeX = Math.random() > 0.5 ? target.left : target.right;
+            walkTo(edgeX, destY, 65 + Math.random() * 35, () => {
+              busy = false;
+              think();
+            });
+          }
+        });
+      } else {
+        // Sit or sleep right here for a bit
+        setState(Math.random() > 0.5 ? 'sitting' : 'sleeping');
+        setTimeout(() => { busy = false; think(); }, 2500 + Math.random() * 2000);
+      }
+    }
+
+    // Clicking a dog makes it jump immediately!
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      busy = false;
+      think();
+    });
+
+    draw();
+    setTimeout(think, 600 + idx * 900);
+  });
 })();
