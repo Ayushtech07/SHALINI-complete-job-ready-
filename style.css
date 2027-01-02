@@ -222,102 +222,102 @@ body.learner-mode .owner-only { display:none !important; }
 
 .modules-list { padding-right: 10px; }
 #roleToggleBtn { display: none !important; }
-/* ===== Upgraded Visible Background, Animations & Hover Effects ===== */
+/* =====================================================================
+   UPGRADED RICH BACKGROUND EFFECTS & PLAYFUL DOGS ON COURSE MODULES
+   ===================================================================== */
 
-/* 1. Stronger, brighter moving 3D perspective grid */
-.perspective-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1.5px, transparent 1.5px),
-    linear-gradient(to bottom, var(--grid-line) 1.5px, transparent 1.5px);
-  background-size: 56px 56px;
-  opacity: 0.95;
-  animation: gridDrift 14s linear infinite;
-}
-
-/* Make the grid lines brighter in each theme */
-:root, html[data-theme="dark"] {
-  --grid-line: rgba(16, 185, 129, 0.22);
-  --orb-opacity: 0.48;
-  --accent-glow: rgba(16, 185, 129, 0.55);
-}
-html[data-theme="pink-pista"] {
-  --grid-line: rgba(236, 72, 153, 0.22);
-  --orb-opacity: 0.62;
-  --accent-glow: rgba(236, 72, 153, 0.45);
-}
-html[data-theme="light"] {
-  --grid-line: rgba(79, 70, 229, 0.16);
-  --orb-opacity: 0.45;
-  --accent-glow: rgba(79, 70, 229, 0.38);
-}
-
-/* 2. Floating & pulsing neon orbs */
-.orb {
-  filter: blur(80px);
-  animation: orbFloat 10s ease-in-out infinite alternate;
-}
-.orb-2 { animation-duration: 13s; animation-direction: alternate-reverse; }
-.orb-3 { animation-duration: 16s; animation-delay: -4s; }
-
-@keyframes orbFloat {
-  0%   { transform: translate(0, 0) scale(1); }
-  50%  { transform: translate(45px, -35px) scale(1.18); }
-  100% { transform: translate(-30px, 40px) scale(0.95); }
-}
-
-/* 3. Stronger glowing border & lift on course cards (hover + mobile tap) */
-.course-card {
-  transition: transform 0.22s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-}
-.course-card:hover,
-.course-card:active {
-  transform: translateY(-6px) scale(1.03);
-  border-color: var(--accent-1);
-  box-shadow:
-    0 20px 55px rgba(0, 0, 0, 0.65),
-    0 0 38px var(--accent-glow),
-    inset 0 0 18px var(--accent-soft) !important;
-}
-.course-card:hover::after,
-.course-card:active::after {
-  opacity: 1;
-  animation: spin 1.8s linear infinite;
-}
-
-/* 4. Glowing shine sweep on primary buttons */
-.btn-primary {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
-}
-.btn-primary::after {
+/* --- 1. Shooting Stars & Floating Sparkles in Background --- */
+.bg-scene::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: -120%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: skewX(-20deg);
-  transition: left 0.5s ease;
-}
-.btn-primary:hover::after,
-.btn-primary:active::after {
-  left: 140%;
-}
-.btn-primary:hover,
-.btn-primary:active {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 0 28px var(--accent-glow), 0 6px 20px rgba(0, 0, 0, 0.35);
-  filter: brightness(1.12);
+  inset: 0;
+  background-image: 
+    radial-gradient(1px 1px at 15% 20%, rgba(255, 255, 255, 0.75) 100%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255, 255, 255, 0.65) 100%, transparent),
+    radial-gradient(1px 1px at 75% 35%, rgba(255, 255, 255, 0.8) 100%, transparent),
+    radial-gradient(2px 2px at 85% 80%, rgba(255, 255, 255, 0.5) 100%, transparent),
+    radial-gradient(1.5px 1.5px at 25% 60%, rgba(255, 255, 255, 0.7) 100%, transparent);
+  opacity: 0.7;
+  animation: backgroundTwinkle 6s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
-/* 5. Pulsing badge dot & smooth title shimmer */
-.pulse-dot {
-  box-shadow: 0 0 10px var(--accent-1);
-  animation: dotPulse 1.6s ease-in-out infinite;
+/* Shooting Stars Effect */
+.bg-scene::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  left: 30%;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #fff, 0 0 30px var(--accent-1), -20px 20px 40px rgba(255,255,255,0.4), -40px 40px 60px rgba(255,255,255,0.2);
+  transform: rotate(-35deg);
+  opacity: 0;
+  animation: shootingStar 9s linear infinite;
+  animation-delay: 2s;
+  pointer-events: none;
 }
-@keyframes dotPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50%      { transform: scale(1.45); opacity: 0.65; }
+
+@keyframes backgroundTwinkle {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.03); }
 }
+
+@keyframes shootingStar {
+  0% { transform: translateX(0) translateY(0) scale(0); opacity: 0; }
+  5% { opacity: 1; transform: translateX(-50px) translateY(50px) scale(1); }
+  15% { transform: translateX(-250px) translateY(250px) scale(0.6); opacity: 0; }
+  100% { transform: translateX(-250px) translateY(250px) scale(0); opacity: 0; }
+}
+
+/* Moving neon cosmic waves */
+.perspective-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 40%, rgba(16, 185, 129, 0.08), transparent 50%),
+              radial-gradient(circle at 70% 60%, rgba(139, 92, 246, 0.08), transparent 50%);
+  animation: auroraFlow 18s ease-in-out infinite alternate;
+}
+
+@keyframes auroraFlow {
+  0% { transform: translate(-5%, -5%) rotate(0deg); }
+  100% { transform: translate(5%, 5%) rotate(8deg); }
+}
+
+/* --- 2. Playful Animated Dogs on Course Module Cards --- */
+
+.course-card {
+  position: relative;
+}
+
+/* Playful Puppy on top edge of cards */
+.course-card::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  right: 28px;
+  width: 36px;
+  height: 28px;
+  z-index: 10;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M16 40c0-6 4-10 10-10s10 4 10 10v12h-20v-12z' fill='%23e5a952'/%3E%3Cpath d='M20 42c-2 0-3 2-3 4s1 4 3 4 3-2 3-4-1-4-3-4z' fill='%236b411d'/%3E%3Cpath d='M32 42c-2 0-3 2-3 4s1 4 3 4 3-2 3-4-1-4-3-4z' fill='%236b411d'/%3E%3Cpath d='M26 46a2 2 0 100 4 2 2 0 000-4z' fill='%23000'/%3E%3Cpath d='M24 38c-3-2-6 0-6 4 0 2 1 3 3 3s4-3 3-7z' fill='%23c48532'/%3E%3Cpath d='M32 38c3-2 6 0 6 4 0 2-1 3-3 3s-4-3-3-7z' fill='%23c48532'/%3E%3Cpath d='M26 50c-1 0-2 1-2 2h4c0-1-1-2-2-2z' fill='%23ff6b6b'/%3E%3Ccircle cx='46' cy='44' r='4' fill='%23ff4757'/%3E%3C/svg%3E") no-repeat center/contain;
+  animation: puppyBounce 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Little jumping ball for puppy to play with on hover */
+.course-card:hover::before {
+  animation: puppyPlay 1.2s ease-in-out infinite;
+}
+
+/* Tail-wagging puppy at card corners */
+.course-card:nth-child(even)::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 36c0-5 5-9 11-9s11 4 11 9v14h-22v-14z' fill='%23f3d19c'/%3E%3Cpath d='M22 38c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3z' fill='%23704214'/%3E%3Cpath d='M36 38c-1.5 0-2.5 1.5-2.5 3s1 3 2.5 3 2.5-1.5 2.5-3-1-3-2.5-3z' fill='%23704214'/%3E%3Cpath d='M29 42a2 2 0 100 4 2 2 0 000-4z' fill='%23000'/%3E%3Cpath d='M28 47c-2 0-3 1.5-3 2.5h6c0-1-1-2.5-3-2.5z' fill='%23ff6b81'/%3E%3Cpath d='M40 38c3-3 5-1 5 3 0 2-1 3-2 3s-3-2-3-6z' fill='%23d8a760'/%3E%3Cpath d='M16 48c-3 1-5 4-4 6s4-1 4-3c0-1 0-2 0-3z' fill='%23f3d19c'/%3E%3C/svg%3E") no-repeat center/contain;
+  animation: puppyWag 2.2s ease-in-out infinite;
+}
+
+/* Playful Puppy animations */
+@keyframes puppyBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
