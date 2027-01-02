@@ -125,7 +125,7 @@
       card.className = 'course-card';
       card.innerHTML = `<div>
           <div class="card-top"><span class="access-badge">${esc(c.badge || 'LIFETIME ACCESS')}</span>
-            <button type="button" class="btn-danger-ghost owner-only" data-del title="Delete Course">🗑</button></div>
+            <div style="display:flex;gap:4px;"><button type="button" class="btn-danger-ghost owner-only" data-edit-course title="Edit Course">✎</button><button type="button" class="btn-danger-ghost owner-only" data-del title="Delete Course">🗑</button></div></div>
           <div class="card-cat">${esc(c.category || 'COURSE')}</div>
           <h3 class="card-title">${esc(c.title)}</h3>
           <p class="card-subtitle">${esc(c.subtitle || 'Job Ready Batch')}</p>
@@ -136,7 +136,18 @@
           <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div>
           <button type="button" class="btn-primary" data-open>Open Course &rarr;</button>
         </div>`;
-      tilt(card);
+     tilt(card);
+      card.querySelector('[data-edit-course]').onclick = () => {
+        const title = prompt('Course Title:', c.title);
+        if (title !== null && title.trim()) c.title = title.trim();
+        const sub = prompt('Subtitle:', c.subtitle || '');
+        if (sub !== null) c.subtitle = sub.trim();
+        const cat = prompt('Category (top small text):', c.category || '');
+        if (cat !== null) c.category = cat.trim().toUpperCase();
+        const desc = prompt('Description:', c.description || '');
+        if (desc !== null) c.description = desc.trim();
+        save(); dashboard(); toast('Course updated');
+      };
       card.querySelector('[data-open]').onclick = () => openCourse(c.id);
       card.querySelector('[data-del]').onclick = () => {
         state.courses = state.courses.filter((x) => x.id !== c.id);
