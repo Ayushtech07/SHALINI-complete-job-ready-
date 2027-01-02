@@ -221,3 +221,4 @@ body.learner-mode .owner-only { display:none !important; }
 ::-webkit-scrollbar-corner { background: transparent; }
 
 .modules-list { padding-right: 10px; }
+#roleToggleBtn { display: none !important; }
